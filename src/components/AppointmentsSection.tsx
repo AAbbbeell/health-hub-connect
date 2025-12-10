@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Video, MapPin, Plus, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAppointments } from "@/hooks/useSupabase";
 
 interface Appointment {
   id: string;
@@ -13,54 +14,6 @@ interface Appointment {
   status: "confirmed" | "pending" | "completed";
 }
 
-const appointments: Appointment[] = [
-  {
-    id: "1",
-    patient: "John Smith",
-    initials: "JS",
-    time: "9:00 AM",
-    type: "Annual Checkup",
-    mode: "in-person",
-    status: "completed",
-  },
-  {
-    id: "2",
-    patient: "Emily Davis",
-    initials: "ED",
-    time: "10:30 AM",
-    type: "Follow-up",
-    mode: "video",
-    status: "confirmed",
-  },
-  {
-    id: "3",
-    patient: "Michael Brown",
-    initials: "MB",
-    time: "11:45 AM",
-    type: "Consultation",
-    mode: "in-person",
-    status: "confirmed",
-  },
-  {
-    id: "4",
-    patient: "Sarah Wilson",
-    initials: "SW",
-    time: "2:00 PM",
-    type: "Lab Results Review",
-    mode: "video",
-    status: "pending",
-  },
-  {
-    id: "5",
-    patient: "David Lee",
-    initials: "DL",
-    time: "3:30 PM",
-    type: "Prescription Renewal",
-    mode: "in-person",
-    status: "pending",
-  },
-];
-
 const statusStyles = {
   confirmed: "bg-success/10 text-success",
   pending: "bg-warning/10 text-warning",
@@ -69,6 +22,31 @@ const statusStyles = {
 
 export function AppointmentsSection() {
   const [selectedDate, setSelectedDate] = useState("today");
+  const { data: appointments = [], isLoading, error } = useAppointments();
+
+  if (isLoading) {
+    return (
+      <section id="appointments" className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-muted-foreground">Loading appointments...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="appointments" className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-destructive">Error loading appointments. Please check your Supabase configuration.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="appointments" className="py-20 bg-background">

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Search, Filter, MoreHorizontal, Phone, Mail, FileText, TrendingUp, Users, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { usePatients } from "@/hooks/useSupabase";
 
 interface Patient {
   id: string;
@@ -10,74 +11,11 @@ interface Patient {
   email: string;
   phone: string;
   age: number;
-  lastVisit: string;
+  last_visit: string;
   condition: string;
   status: "active" | "new" | "follow-up";
-  riskLevel: "low" | "medium" | "high";
+  risk_level: "low" | "medium" | "high";
 }
-
-const patients: Patient[] = [
-  {
-    id: "1",
-    name: "John Smith",
-    initials: "JS",
-    email: "john.smith@email.com",
-    phone: "(555) 123-4567",
-    age: 45,
-    lastVisit: "Dec 1, 2024",
-    condition: "Hypertension",
-    status: "active",
-    riskLevel: "medium",
-  },
-  {
-    id: "2",
-    name: "Emily Davis",
-    initials: "ED",
-    email: "emily.davis@email.com",
-    phone: "(555) 234-5678",
-    age: 32,
-    lastVisit: "Nov 28, 2024",
-    condition: "Diabetes Type 2",
-    status: "follow-up",
-    riskLevel: "high",
-  },
-  {
-    id: "3",
-    name: "Michael Brown",
-    initials: "MB",
-    email: "m.brown@email.com",
-    phone: "(555) 345-6789",
-    age: 58,
-    lastVisit: "Nov 25, 2024",
-    condition: "Annual Checkup",
-    status: "active",
-    riskLevel: "low",
-  },
-  {
-    id: "4",
-    name: "Sarah Wilson",
-    initials: "SW",
-    email: "sarah.w@email.com",
-    phone: "(555) 456-7890",
-    age: 28,
-    lastVisit: "Dec 3, 2024",
-    condition: "Prenatal Care",
-    status: "new",
-    riskLevel: "low",
-  },
-  {
-    id: "5",
-    name: "David Lee",
-    initials: "DL",
-    email: "david.lee@email.com",
-    phone: "(555) 567-8901",
-    age: 67,
-    lastVisit: "Nov 20, 2024",
-    condition: "Cardiac Monitoring",
-    status: "follow-up",
-    riskLevel: "high",
-  },
-];
 
 const statusColors = {
   active: "bg-success/10 text-success",
@@ -93,10 +31,35 @@ const riskColors = {
 
 export function PatientsSection() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { data: patients = [], isLoading, error } = usePatients();
 
   const filteredPatients = patients.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (isLoading) {
+    return (
+      <section id="patients" className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-muted-foreground">Loading patients...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="patients" className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-destructive">Error loading patients. Please check your Supabase configuration.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="patients" className="py-20 bg-background">
@@ -253,7 +216,7 @@ export function PatientsSection() {
                                 {patient.name}
                               </p>
                               <p className="text-sm text-muted-foreground">
-                                Age {patient.age} • {patient.lastVisit}
+                                Age {patient.age} • {patient.last_visit}
                               </p>
                             </div>
                           </div>
@@ -292,11 +255,11 @@ export function PatientsSection() {
                             <div
                               className={cn(
                                 "w-2 h-2 rounded-full",
-                                riskColors[patient.riskLevel]
+                                riskColors[patient.risk_level]
                               )}
                             />
                             <span className="text-sm text-muted-foreground capitalize">
-                              {patient.riskLevel}
+                              {patient.risk_level}
                             </span>
                           </div>
                         </td>

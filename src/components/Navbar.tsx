@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Calendar, Bell, Users, Activity } from "lucide-react";
+import { Menu, X, Stethoscope, UserCircle, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 
 const navItems = [
-  { name: "Dashboard", href: "#dashboard", icon: Activity },
-  { name: "Appointments", href: "#appointments", icon: Calendar },
-  { name: "Reminders", href: "#reminders", icon: Bell },
-  { name: "Patients", href: "#patients", icon: Users },
+  { name: "Home", href: "/", icon: Home },
+  { name: "Doctor Dashboard", href: "/doctor", icon: Stethoscope },
+  { name: "Client Portal", href: "/client", icon: UserCircle },
 ];
 
 export function Navbar() {
@@ -18,36 +18,33 @@ export function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <a href="/" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center shadow-md">
-              <Activity className="w-5 h-5 text-primary-foreground" />
+              <Stethoscope className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="font-display font-semibold text-xl text-foreground">
-              MediCare<span className="text-primary">Hub</span>
+              Smart Clinic<span className="text-primary">Hub</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.name}
-                href={item.href}
+                to={item.href}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
                 <item.icon className="w-4 h-4" />
                 {item.name}
-              </a>
+              </Link>
             ))}
           </div>
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm">
-              Sign In
-            </Button>
-            <Button variant="hero" size="sm">
-              Get Started
+            <Button variant="hero" size="sm" asChild>
+              <Link to="/client">Get Started</Link>
             </Button>
           </div>
 
@@ -69,21 +66,20 @@ export function Navbar() {
         >
           <div className="flex flex-col gap-2 pt-2">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.name}
-                href={item.href}
+                to={item.href}
                 className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 <item.icon className="w-5 h-5" />
                 {item.name}
-              </a>
+              </Link>
             ))}
             <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-border">
-              <Button variant="ghost" className="justify-start">
-                Sign In
+              <Button variant="hero" asChild>
+                <Link to="/client">Get Started</Link>
               </Button>
-              <Button variant="hero">Get Started</Button>
             </div>
           </div>
         </div>

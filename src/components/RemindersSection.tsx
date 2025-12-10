@@ -1,65 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { Bell, Pill, Syringe, Heart, Droplet, Plus, Check, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useReminders, useToggleReminder } from "@/hooks/useSupabase";
 
 interface Reminder {
   id: string;
   title: string;
   description: string;
   time: string;
-  icon: typeof Pill;
+  icon_name: string;
   category: "medication" | "appointment" | "checkup" | "lifestyle";
   completed: boolean;
 }
 
-const reminders: Reminder[] = [
-  {
-    id: "1",
-    title: "Take Lisinopril",
-    description: "Blood pressure medication - 10mg",
-    time: "8:00 AM",
-    icon: Pill,
-    category: "medication",
-    completed: true,
-  },
-  {
-    id: "2",
-    title: "Blood Sugar Check",
-    description: "Post-breakfast glucose reading",
-    time: "9:30 AM",
-    icon: Droplet,
-    category: "checkup",
-    completed: true,
-  },
-  {
-    id: "3",
-    title: "Flu Vaccination",
-    description: "Annual flu shot reminder",
-    time: "2:00 PM",
-    icon: Syringe,
-    category: "appointment",
-    completed: false,
-  },
-  {
-    id: "4",
-    title: "Evening Walk",
-    description: "30 minutes cardio exercise",
-    time: "6:00 PM",
-    icon: Heart,
-    category: "lifestyle",
-    completed: false,
-  },
-  {
-    id: "5",
-    title: "Take Metformin",
-    description: "Diabetes medication - 500mg",
-    time: "8:00 PM",
-    icon: Pill,
-    category: "medication",
-    completed: false,
-  },
-];
+// Map icon names from database to components
+const iconMap = {
+  Pill,
+  Syringe,
+  Heart,
+  Droplet,
+};
 
 const categoryColors = {
   medication: "bg-primary/10 text-primary border-primary/20",
@@ -69,16 +29,39 @@ const categoryColors = {
 };
 
 export function RemindersSection() {
-  const [reminderList, setReminderList] = useState(reminders);
+  const { data: reminders = [], isLoading, error } = useReminders();
+  const toggleReminderMutation = useToggleReminder();
 
-  const toggleReminder = (id: string) => {
-    setReminderList((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, completed: !r.completed } : r))
-    );
+  const toggleReminder = (id: string, currentStatus: boolean) => {
+    toggleReminderMutation.mutate({ id, completed: !currentStatus });
   };
 
-  const completedCount = reminderList.filter((r) => r.completed).length;
-  const progress = (completedCount / reminderList.length) * 100;
+  if (isLoading) {
+    return (
+      <section id="reminders" className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-muted-foreground">Loading reminders...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="reminders" className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <p className="text-destructive">Error loading reminders. Please check your Supabase configuration.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const completedCount = reminders.filter((r) => r.completed).length;
+  const progress = reminders.length > 0 ? (completedCount / reminders.length) * 100 : 0;
 
   return (
     <section id="reminders" className="py-20 bg-muted/30">
@@ -109,7 +92,7 @@ export function RemindersSection() {
                     Today's Progress
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    {completedCount} of {reminderList.length} completed
+                    {completedCount} of {reminders.length} completed
                   </p>
                 </div>
               </div>
@@ -131,7 +114,7 @@ export function RemindersSection() {
                 </div>
                 <div className="p-3 rounded-xl bg-warning/10 text-center">
                   <p className="text-2xl font-display font-bold text-warning">
-                    {reminderList.length - completedCount}
+                    {reminders.length - completedCount}
                   </p>
                   <p className="text-xs text-muted-foreground">Pending</p>
                 </div>
@@ -145,10 +128,10 @@ export function RemindersSection() {
               </h3>
               <div className="space-y-2">
                 {[
-                  { name: "Medication", count: 2, category: "medication" as const },
-                  { name: "Appointments", count: 1, category: "appointment" as const },
-                  { name: "Health Checks", count: 1, category: "checkup" as const },
-                  { name: "Lifestyle", count: 1, category: "lifestyle" as const },
+                  { name: "Medication", count: reminders.filter(r => r.category === 'medication').length, category: "medication" as const },
+                  { name: "Appointments", count: reminders.filter(r => r.category === 'appointment').length, category: "appointment" as const },
+                  { name: "Health Checks", count: reminders.filter(r => r.category === 'checkup').length, category: "checkup" as const },
+                  { name: "Lifestyle", count: reminders.filter(r => r.category === 'lifestyle').length, category: "lifestyle" as const },
                 ].map((cat) => (
                   <div
                     key={cat.name}
@@ -183,7 +166,9 @@ export function RemindersSection() {
               </div>
 
               <div className="divide-y divide-border">
-                {reminderList.map((reminder, index) => (
+                {reminders.map((reminder, index) => {
+                  const IconComponent = iconMap[reminder.icon_name as keyof typeof iconMap] || Pill;
+                  return (
                   <div
                     key={reminder.id}
                     className={cn(
@@ -197,7 +182,7 @@ export function RemindersSection() {
                     <div className="flex items-center gap-4">
                       {/* Checkbox */}
                       <button
-                        onClick={() => toggleReminder(reminder.id)}
+                        onClick={() => toggleReminder(reminder.id, reminder.completed)}
                         className={cn(
                           "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
                           reminder.completed
@@ -217,7 +202,7 @@ export function RemindersSection() {
                           categoryColors[reminder.category].split(" ")[0]
                         )}
                       >
-                        <reminder.icon
+                        <IconComponent
                           className={cn(
                             "w-5 h-5",
                             categoryColors[reminder.category].split(" ")[1]
@@ -249,7 +234,7 @@ export function RemindersSection() {
                       </div>
                     </div>
                   </div>
-                ))}
+                );})}
               </div>
             </div>
           </div>
