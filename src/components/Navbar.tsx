@@ -87,4 +87,4 @@ export function Navbar() {
     </nav>
   );
 }
-1
+12
